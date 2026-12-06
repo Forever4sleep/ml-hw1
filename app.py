@@ -219,3 +219,49 @@ with tab_pred:
 
                 except Exception as e:
                     st.error(f"Ошибка предсказания: {e}")
+
+
+with tab_coef:
+    st.header("Коэффициенты Ridge Regression")
+
+    coefficients = pd.DataFrame({
+        "feature": feature_names,
+        "coefficient": model.coef_
+    })
+
+    coefficients["abs_coefficient"] = coefficients["coefficient"].abs()
+
+    coefficients = coefficients.sort_values(
+        "abs_coefficient",
+        ascending=False
+    )
+
+    top_n = st.slider(
+        "Количество отображаемых признаков",
+        min_value=5,
+        max_value=50,
+        value=20
+    )
+
+    fig, ax = plt.subplots(figsize=(12, 8))
+
+    sns.barplot(
+        data=coefficients.head(top_n),
+        x="coefficient",
+        y="feature",
+        ax=ax
+    )
+
+    ax.axvline(0, color="black")
+    ax.set_title("Наибольшие по модулю коэффициенты")
+
+    st.pyplot(fig)
+    plt.close(fig)
+
+    st.dataframe(coefficients)
+
+    st.caption(
+        "Поскольку признаки не стандартизированы, "
+        "величина коэффициентов не является прямой "
+        "оценкой важности признаков."
+    )
